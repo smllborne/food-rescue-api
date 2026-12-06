@@ -28,4 +28,17 @@ model User {
   role         Role
   craetedAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  profile      Profile?
+}
+
+model Profile {
+  id               String  @id @default(uuid())
+  userId           String  @unique
+  user             User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationName String
+  address          String
+  latitude         Float
+  longitude        Float
+  hasColdStorage   Boolean @default(false)
+  capacityKg       Int?
 }
