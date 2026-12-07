@@ -19,16 +19,36 @@ enum Role {
   ADMIN
 }
 
+enum FoodCategory {
+  PREPARED_MEALS
+  PRODUCE
+  BAKERY
+  PACKEGED
+  OTHER
+}
+
+enum DonationStatus {
+  PENDING
+  CONFIRMED
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+  EXPIRED
+}
+
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  passwordHash String
-  name         String
-  phone        String?
-  role         Role
-  craetedAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  profile      Profile?
+  id                 String     @id @default(uuid())
+  email              String     @unique
+  passwordHash       String
+  name               String
+  phone              String?
+  role               Role
+  craetedAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  profile            Profile?
+  donationsPosted    Donation[] @relation("DonorDonations")
+  donationsClaimed   Donation[] @relation("RecipientDonations")
+  donationsDelivered Donation[] @relation("VolunteerDonations")
 }
 
 model Profile {
@@ -41,4 +61,27 @@ model Profile {
   longitude        Float
   hasColdStorage   Boolean @default(false)
   capacityKg       Int?
+}
+
+model Donation {
+  id                String         @id @default(uuid())
+  title             String
+  description       String?
+  category          FoodCategory
+  quantityKg        Float
+  requiresColdChain Boolean        @default(false)
+  expiresAt         DateTime
+  status            DonationStatus @default(PENDING)
+
+  donorId     String
+  donor       User    @relation("DonorDonations", fields: [donorId], references: [id])
+  recipientId String?
+  recipient   User?   @relation("RecipientDonations", fields: [recipientId], references: [id])
+  volunteerId String?
+  volunteer   User?   @relation("VolunteerDonations", fields: [volunteerId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, expiresAt])
 }
