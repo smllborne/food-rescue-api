@@ -43,12 +43,13 @@ model User {
   name               String
   phone              String?
   role               Role
-  craetedAt          DateTime   @default(now())
+  createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
   profile            Profile?
   donationsPosted    Donation[] @relation("DonorDonations")
   donationsClaimed   Donation[] @relation("RecipientDonations")
   donationsDelivered Donation[] @relation("VolunteerDonations")
+  auditLogs          AuditLog[]
 }
 
 model Profile {
@@ -74,14 +75,29 @@ model Donation {
   status            DonationStatus @default(PENDING)
 
   donorId     String
-  donor       User    @relation("DonorDonations", fields: [donorId], references: [id])
+  donor       User       @relation("DonorDonations", fields: [donorId], references: [id])
   recipientId String?
-  recipient   User?   @relation("RecipientDonations", fields: [recipientId], references: [id])
+  recipient   User?      @relation("RecipientDonations", fields: [recipientId], references: [id])
   volunteerId String?
-  volunteer   User?   @relation("VolunteerDonations", fields: [volunteerId], references: [id])
+  volunteer   User?      @relation("VolunteerDonations", fields: [volunteerId], references: [id])
+  auditLogs   AuditLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([status, expiresAt])
+}
+
+model AuditLog {
+  id         String          @id @default(uuid())
+  donationId String
+  donation   Donation        @relation(fields: [donationId], references: [id])
+  actorId    String
+  actor      User            @relation(fields: [actorId], references: [id])
+  fromStatus DonationStatus?
+  toStatus   DonationStatus
+  note       String?
+  createdAt  DateTime        @default(now())
+
+  @@index([donationId, createdAt])
 }
